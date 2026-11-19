@@ -10,7 +10,7 @@ paths:
 # Releases, signing and notices — component brief
 
 How a release is built twice, carried to the key machine, signed and checked: `scripts/release/` (`reproduce.sh`,
-`compare-builds.py`, `kit.sh`, `sign.sh`, `bundletool.init.gradle.kts`, `upload-key.sh`),
+`compare-builds.py`, `kit.sh`, `sign.sh`, `bundletool.init.gradle.kts`),
 `config/release-certificates` and `.github/workflows/reproducible.yml`; and the third-party notices every APK owes:
 `app/src/main/assets/third-party-notices.txt`, its gate `:app:checkThirdPartyNotices`, and the `notices` package that
 shows it. Encri Files' arrangement, carried over whole. This brief is level 1; full records are in `docs/decisions/`.
@@ -30,10 +30,10 @@ shows it. Encri Files' arrangement, carried over whole. This brief is level 1; f
   bundletool, each pinned, and rehearses itself with throwaway keys before it is kept. `sign.sh` asks for each
   password at a terminal, signs, holds the signed files to the build, and keeps nothing signed by a key
   `config/release-certificates` does not name. `sign.sh --verify`, here, checks what comes back. (I20)
-- **The upload key is made once, by `upload-key.sh` on the key machine**, into the directory that holds encri's two
-  keystores: RSA 4096 in PKCS#12, valid 10,000 days, under the alias `sign.sh` looks for. keytool asks for the
-  password, so the script never holds it; an existing keystore is never written over; it leaves the certificate as a
-  `.pem` for Play and prints the `upload=` line. `--rehearse` does it all with a throwaway key and keeps nothing. (I20)
+- **The upload key is made once, on the key machine, by the suite's key tool**, outside this repository
+  (`keys.sh make encri-images-upload`), which makes every app's keys: RSA 4096 in PKCS#12, valid 10,000 days, under
+  the alias `sign.sh` looks for. keytool asks for the password; an existing keystore is never written over; it leaves
+  the certificate as a `.pem` for Play and prints the `upload=` line. (I20, amended 2026-11-19)
 - **On Play, the listing's automatic protection is off**, because the bundle carries code transparency. (I20, encri
   D144)
 - **A release's signed files are kept in `signed/`, which is ignored and never committed.** (I21)
@@ -58,16 +58,17 @@ shows it. Encri Files' arrangement, carried over whole. This brief is level 1; f
 - Adobe's licence page for XMP Core, which its POM names, is gone; its text is from an archived copy, Adobe's BSD
   3-clause. Glide's and Okio's ASF-headed code points to a NOTICE neither project ships, so the ASF's notice line is
   given once. (I19)
-- Encri Files' repository holds no upload-key script, and encri's records are not read here (I5), so `upload-key.sh`
-  is written to what `sign.sh` expects and rehearses with. (I20)
+- Encri Files' repository holds no upload-key script, and encri's records are not read here (I5), so I20 wrote
+  `upload-key.sh` to what `sign.sh` expects and rehearses with. The suite's key tool, which replaced it, makes the
+  same key. (I20)
 
 ## Measured, not assumed
 - `1d957f4` built the same twice, against encri-api `c27f139`: APK `4c8c77fa…`, bundle `8213a9b4…`. `kit.sh` refused
   it, naming no upload certificate. With a placeholder upload line, never committed, it made a kit of 29 MB that
   rehearsed itself through every step with throwaway keys; the kit was deleted and the line taken out. (I20)
-- `upload-key.sh --rehearse` passed, and refused a second run over its key. A real run through a pseudo-terminal, into
-  a scratch directory, asked three times, left the keystore mode 600, and printed the SHA-256 `keytool -list` reads;
-  the scratch key was deleted. (I20)
+- `upload-key.sh --rehearse`, before the suite's key tool replaced it, passed, and refused a second run over its key.
+  A real run through a pseudo-terminal, into a scratch directory, asked three times, left the keystore mode 600, and
+  printed the SHA-256 `keytool -list` reads; the scratch key was deleted. (I20)
 - The minified release build is 3.3 MB against the debug build's 12, not debuggable, and was walked through on the G6
   and the A20 with no crash and no vault URI in the log. (I18)
 - 117 modules ship, the same in both variants. The gate passes on both, and fails with a module's line removed and
@@ -85,7 +86,7 @@ shows it. Encri Files' arrangement, carried over whole. This brief is level 1; f
 | I21 | `signed/` is ignored |
 
 ## Open here
-- Owed before a release: the upload key, made by `upload-key.sh` and its `upload=` line put in
+- Owed before a release: the upload key, made by the suite's key tool and its `upload=` line put in
   `config/release-certificates`; then a kit carried to the key machine, signed, verified here, and the bundle
   uploaded with the listing's protection off (I20, `ROADMAP.md`).
 - Not yet: a real signing. `reproducible.yml` is on GitHub since the push of 2026-11-11 and has not run; it runs on a

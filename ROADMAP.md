@@ -56,7 +56,7 @@ to do, each with a design of its own rather than Glimpse's.
 ## Before the first release
 
 - **The icon** is still Glimpse's (I2).
-- **This app's upload key**, made on the key machine by `scripts/release/upload-key.sh <the keys' directory>`, as
+- **This app's upload key**, made on the key machine by the suite's key tool (`keys.sh make encri-images-upload`), as
   `encri-images-upload.p12`, alias `encri-images-upload`, and the `upload=` line it prints put in
   `config/release-certificates`; until then `kit.sh` makes no kit (I20). Then a kit is carried to the key machine,
   signed, verified here, and the bundle uploaded with the listing's automatic protection off (encri D144).

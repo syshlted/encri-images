@@ -6,6 +6,10 @@ written that day (I21), one for each amendment a record already states in its ow
 
 ## Amendments
 
+- **I20's upload-key script is removed (2026-11-19).** The suite's keys are made, listed and checked with one tool of
+  the suite's own, kept outside this repository, which makes this app's upload key as `upload-key.sh` did: RSA 4096 in
+  PKCS#12, valid 10,000 days, as `encri-images-upload.p12` under the alias `sign.sh` looks for, with keytool asking
+  for the password. `sign.sh` and the rest of I20 are unchanged.
 - **I22's *A copy carries nothing of the original*, and its second flag, are amended by I23 (2026-11-18).** What a
   copy carries is its store's to say (`Carried`). The vault's store carries nothing, as I22 decided, and can do no
   other: `ExifInterface` writes EXIF only onto a file that seeks, through a temporary copy of the picture, and encri's
