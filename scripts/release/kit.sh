@@ -128,7 +128,9 @@ SDK, no Gradle and no network. Run sign.sh with bash, as below: a stick formatte
 
      bash sign.sh --rehearse
 
-2. Sign, at a terminal. apksigner, bundletool and jarsigner each ask for their key's password:
+2. Sign. With the suite's password store unlocked (bash keys/keys.sh unlock, in your own terminal), sign.sh takes
+   each password from it and nothing asks; without one, run it at a terminal, where apksigner, bundletool and
+   jarsigner each ask for their key's password:
 
      bash sign.sh /path/to/the/keys
 

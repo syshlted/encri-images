@@ -27,13 +27,14 @@ shows it. Encri Files' arrangement, carried over whole. This brief is level 1; f
 - **`reproducible.yml` runs it on every `v*` tag, weekly and by hand**, and keeps the unsigned APK and bundle for 90
   days; the maintainer's run must give the same SHA-256s. (I20)
 - **Signing is done from a kit, on the key machine.** `kit.sh` packs the reproduced build with apksigner and
-  bundletool, each pinned, and rehearses itself with throwaway keys before it is kept. `sign.sh` asks for each
-  password at a terminal, signs, holds the signed files to the build, and keeps nothing signed by a key
-  `config/release-certificates` does not name. `sign.sh --verify`, here, checks what comes back. (I20)
+  bundletool, each pinned, and rehearses itself with throwaway keys before it is kept. `sign.sh` takes each password
+  from the suite's password store, unlocked, through a pipe, or else asks for it at a terminal; signs, holds the signed
+  files to the build, and keeps nothing signed by a key `config/release-certificates` does not name. The store holds
+  this app's three keys' passwords, which no one has seen. `sign.sh --verify`, here, checks what comes back. (I20)
 - **The upload key is made once, on the key machine, by the suite's key tool**, outside this repository
   (`keys.sh make encri-images-upload`), which makes every app's keys: RSA 4096 in PKCS#12, valid 10,000 days, under
-  the alias `sign.sh` looks for. keytool asks for the password; an existing keystore is never written over; it leaves
-  the certificate as a `.pem` for Play and prints the `upload=` line. (I20, amended 2026-11-19)
+  the alias `sign.sh` looks for, with a random password put in the suite's store; an existing keystore is never
+  written over; it leaves the certificate as a `.pem` for Play and prints the `upload=` line. (I20, amended)
 - **On Play, the listing's automatic protection is off**, because the bundle carries code transparency. (I20, encri
   D144)
 - **A release's signed files are kept in `signed/`, which is ignored and never committed.** (I21)

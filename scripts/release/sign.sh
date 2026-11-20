@@ -24,10 +24,16 @@
 # run signed is removed; 2 nothing was signed or checked, which is a refusal. The probes and reproduce.sh use the
 # same three.
 #
-# **No password is read from the environment, a file or an argument**: apksigner, bundletool and jarsigner each ask
-# on the terminal, so a real signing refuses a stdin or stdout that is not one. bundletool asks through
-# System.console(), which a JVM gives only when both are. A rehearsal is the one exception, because its keys are
-# made a moment before and deleted a moment after, and its passwords are a file in the same temporary directory.
+# **A password comes from the suite's password store, or from the terminal; never from the environment, a file or
+# an argument.** The store (the superproject's keys/README.md) is one GPG-encrypted file a keystore, store/<the
+# keystore's name>.gpg, beside the keys' directory or where ENCRI_KEY_STORE names, readable while gpg-agent holds the
+# store's key unlocked. When it holds all three keystores' passwords, each is decrypted into a pipe that its tool
+# reads as /dev/fd/<n>, opened just before the tool runs and closed after it: never printed, written or passed as an
+# argument, and nothing asks. When it holds none, apksigner, bundletool and jarsigner each ask on the terminal, so the
+# signing refuses a stdin or stdout that is not one; bundletool asks through System.console(), which a JVM gives only
+# when both are. A store that holds some but not all is refused. A rehearsal signs through a store of its own, under
+# a throwaway GPG key with no passphrase, or with a password file where there is no gpg: its keys are made a moment
+# before and deleted a moment after.
 #
 # **What is signed and how.** The APK, which goes to the GitHub release (encri D142), gets schemes v2 and
 # v3 from the app signing key and no v1, which minSdk 27 does not need and adds entries (encri D116). The bundle, for Play,
@@ -79,6 +85,8 @@ OUT=
 SIGNED_OK=0
 finish() {
     if [ $MODE = sign ] && [ $SIGNED_OK = 0 ] && [ -n "$OUT" ] && [ -d "$OUT" ]; then rm -rf -- "$OUT"; fi
+    # A rehearsal's gpg-agent, if one was started, goes with its home.
+    [ ! -d "$WORK/gnupg" ] || GNUPGHOME=$WORK/gnupg gpgconf --kill gpg-agent > /dev/null 2>&1
     rm -rf -- "$WORK"
 }
 trap finish EXIT
@@ -146,6 +154,13 @@ APKSIGNER_PASS=()
 BUNDLETOOL_PASS=()
 JARSIGNER_PASS=()
 expected() { norm "$(sed -n "s/^$1=//p" "$HERE/expected-certificates" | tail -n 1)"; }
+# The password store: store/<keystore's name>.gpg, each a password encrypted to the store's GPG key (see the top).
+USE_STORE=0
+STORE=
+store_entry() { echo "$STORE/$(basename "$1" .p12).gpg"; }
+# A keystore's password, into the pipe its tool reads; never anywhere else.
+store_pass() { gpg --quiet --batch --pinentry-mode error --decrypt "$(store_entry "$1")" 2> /dev/null; }
+store_unlocked() { gpg --quiet --batch --pinentry-mode error --decrypt "$STORE/.unlock.gpg" > /dev/null 2>&1; }
 case $MODE in
     rehearse)
         KEYS=$WORK/keys
@@ -168,9 +183,30 @@ case $MODE in
         APP_KS=$KEYS/app.p12 APP_ALIAS=app
         UPLOAD_KS=$KEYS/upload.p12 UPLOAD_ALIAS=upload
         TRANSPARENCY_KS=$KEYS/transparency.p12 TRANSPARENCY_ALIAS=transparency
-        APKSIGNER_PASS=(--ks-pass "file:$KEYS/password")
-        BUNDLETOOL_PASS=("--ks-pass=file:$KEYS/password")
-        JARSIGNER_PASS=(-storepass:file "$KEYS/password")
+        if command -v gpg > /dev/null 2>&1 && [ ${#WORK} -le 80 ]; then
+            # Through a store of the rehearsal's own: a throwaway GPG key with no passphrase, in a gpg home of its
+            # own, so that the user's keyring and gpg-agent are never touched. gpg-agent's socket path must fit in
+            # 107 bytes, so the home is in WORK only where WORK is short.
+            export GNUPGHOME=$WORK/gnupg
+            mkdir -m 700 "$GNUPGHOME"
+            gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key "sign.sh rehearsal, nobody's" \
+                future-default default never > "$WORK/gpg.log" 2>&1 || { cat "$WORK/gpg.log" >&2; refuse "gpg made no throwaway key"; }
+            fpr=$(gpg --list-keys --with-colons 2> /dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
+            STORE=$WORK/store
+            mkdir -m 700 "$STORE"
+            echo "$fpr" > "$STORE/recipient"
+            for alias in app upload transparency .unlock; do
+                head -n 1 "$KEYS/password" | tr -d '\n' |
+                    gpg --quiet --batch --yes --trust-model always --encrypt --recipient "$fpr" --output "$STORE/$alias.gpg" \
+                    || refuse "could not put a throwaway password in the rehearsal's store"
+            done
+            store_unlocked || refuse "the rehearsal's store is locked"
+            USE_STORE=1
+        else
+            APKSIGNER_PASS=(--ks-pass "file:$KEYS/password")
+            BUNDLETOOL_PASS=("--ks-pass=file:$KEYS/password")
+            JARSIGNER_PASS=(-storepass:file "$KEYS/password")
+        fi
         mkdir "$WORK/signed"
         OUT=$WORK/signed
         ;;
@@ -186,7 +222,22 @@ case $MODE in
         WANT_APP=$(expected app-signing)
         WANT_UPLOAD=$(expected upload)
         WANT_TRANSPARENCY=$(expected transparency)
-        [ -t 0 ] && [ -t 1 ] || refuse "a real signing asks for each password on a terminal; run it in one, unpiped"
+        STORE=${ENCRI_KEY_STORE:-$(dirname "$KEYS")/store}
+        stored=0
+        if [ -f "$STORE/recipient" ]; then
+            for ks in "$APP_KS" "$UPLOAD_KS" "$TRANSPARENCY_KS"; do [ ! -f "$(store_entry "$ks")" ] || stored=$((stored + 1)); done
+        fi
+        case $stored in
+            3)
+                command -v gpg > /dev/null 2>&1 || refuse "the passwords are in $STORE, and there is no gpg to read them"
+                store_unlocked || refuse "the store is locked: run bash keys/keys.sh unlock in your own terminal"
+                USE_STORE=1
+                ;;
+            0)
+                [ -t 0 ] && [ -t 1 ] || refuse "a real signing asks for each password on a terminal; run it in one, unpiped"
+                ;;
+            *) refuse "$STORE holds the passwords of $stored of the three keystores, not all; put the rest in it first" ;;
+        esac
         [ -e "$HERE/signed" ] && refuse "$HERE/signed exists; a release is signed once, so move it aside if this is meant"
         mkdir "$HERE/signed" || refuse "cannot make $HERE/signed"
         OUT=$HERE/signed
@@ -257,19 +308,27 @@ if [ $MODE = verify ]; then
 fi
 
 # --- step 3: the APK ----------------------------------------------------------------------------------------------
+[ $USE_STORE = 0 ] || echo "== each password from the store, through a pipe; nothing asks"
+# With the store, each tool's password is a pipe opened on descriptors 7, 8 and 9 just before it runs.
 echo "== signing the APK with the app signing key ($APP_ALIAS)"
+[ $USE_STORE = 0 ] || { exec 7< <(store_pass "$APP_KS"); APKSIGNER_PASS=(--ks-pass file:/dev/fd/7); }
 apksigner sign --ks "$APP_KS" --ks-key-alias "$APP_ALIAS" ${APKSIGNER_PASS[@]+"${APKSIGNER_PASS[@]}"} \
     --min-sdk-version 27 --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
     --v4-signing-enabled false --out "$OUT/$NAME.apk" "$UNSIGNED_APK" || refuse "apksigner did not sign the APK"
+[ $USE_STORE = 0 ] || exec 7<&-
 
 # --- step 3: the bundle -------------------------------------------------------------------------------------------
 echo "== adding code transparency with the transparency key ($TRANSPARENCY_ALIAS)"
+[ $USE_STORE = 0 ] || { exec 8< <(store_pass "$TRANSPARENCY_KS"); BUNDLETOOL_PASS=(--ks-pass=file:/dev/fd/8); }
 bundletool add-transparency --bundle="$UNSIGNED_AAB" --output="$WORK/transparent.aab" \
     --ks="$TRANSPARENCY_KS" --ks-key-alias="$TRANSPARENCY_ALIAS" ${BUNDLETOOL_PASS[@]+"${BUNDLETOOL_PASS[@]}"} \
     || refuse "bundletool did not add code transparency"
+[ $USE_STORE = 0 ] || exec 8<&-
 echo "== signing the bundle with the upload key ($UPLOAD_ALIAS)"
+[ $USE_STORE = 0 ] || { exec 9< <(store_pass "$UPLOAD_KS"); JARSIGNER_PASS=(-storepass:file /dev/fd/9); }
 "${JAVA_BIN}jarsigner" -keystore "$UPLOAD_KS" ${JARSIGNER_PASS[@]+"${JARSIGNER_PASS[@]}"} -digestalg SHA-256 \
     -signedjar "$OUT/$NAME.aab" "$WORK/transparent.aab" "$UPLOAD_ALIAS" || refuse "jarsigner did not sign the bundle"
+[ $USE_STORE = 0 ] || exec 9<&-
 
 # --- step 4: the keys, and the signed files against the unsigned build ---------------------------------------------
 check_signed "$OUT"

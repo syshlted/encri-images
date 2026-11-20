@@ -48,6 +48,10 @@ upload key, and `reproducible.yml` on GitHub, which needs the push.
 
 ## Amended since, as recorded in `amendments.md`
 
+- **I20's passwords, each typed at a terminal, come from the suite's password store since 2026-11-20**, as encri's
+  `sign.sh` takes them: when the store holds all three and is unlocked, each is decrypted into a pipe its tool reads,
+  and nothing asks. This app's three keys have passwords no one has seen, so it signs through the store alone.
+  Rehearsed through a store.
 - **I20's keys are this app's own, all three (2026-11-20).** At the maintainer's word that every app has keys of its
   own, Encri Images is signed with `encri-images-app-signing` and carries code transparency signed with
   `encri-images-transparency`, beside its upload key, `encri-images-upload`; none is encri's. All three were made with
