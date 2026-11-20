@@ -132,9 +132,9 @@ SDK, no Gradle and no network. Run sign.sh with bash, as below: a stick formatte
 
      bash sign.sh /path/to/the/keys
 
-   The directory holds encri-app-signing.p12, encri-images-upload.p12 and encri-transparency.p12, under the
-   aliases app-signing, encri-images-upload and transparency; the app signing and transparency keys are encri's,
-   and the top of sign.sh says how to name a keystore by another name, such as ENCRI_UPLOAD_KEYSTORE=... and
+   The directory holds encri-images-app-signing.p12, encri-images-upload.p12 and encri-images-transparency.p12,
+   each under its name as its alias, all three this app's own, and the top of sign.sh says how to name a keystore
+   by another name, such as ENCRI_UPLOAD_KEYSTORE=... and
    ENCRI_UPLOAD_KEY_ALIAS=... for the upload key. It refuses a key
    whose certificate is not the one expected-certificates names, and writes signed/ here. bundletool's three
    SLF4J lines and jarsigner's warning that the certificate is self-signed are expected, and so, on Java 24 or

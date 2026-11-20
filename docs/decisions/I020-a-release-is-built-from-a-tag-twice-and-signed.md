@@ -48,6 +48,11 @@ upload key, and `reproducible.yml` on GitHub, which needs the push.
 
 ## Amended since, as recorded in `amendments.md`
 
+- **I20's keys are this app's own, all three (2026-11-20).** At the maintainer's word that every app has keys of its
+  own, Encri Images is signed with `encri-images-app-signing` and carries code transparency signed with
+  `encri-images-transparency`, beside its upload key, `encri-images-upload`; none is encri's. All three were made with
+  the suite's key tool, RSA 4096 in PKCS#12, and `config/release-certificates` names them. No release had been signed
+  with encri's keys, which I20 had it share, so nothing installed changes. `sign.sh` takes the new names by default.
 - **I20's upload-key script is removed (2026-11-19).** The suite's keys are made, listed and checked with one tool of
   the suite's own, kept outside this repository, which makes this app's upload key as `upload-key.sh` did: RSA 4096 in
   PKCS#12, valid 10,000 days, as `encri-images-upload.p12` under the alias `sign.sh` looks for, with keytool asking

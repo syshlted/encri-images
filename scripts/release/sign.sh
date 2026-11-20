@@ -12,9 +12,9 @@
 #   bash sign.sh --rehearse          every step with throwaway keys, made and destroyed here; keeps nothing
 #   bash sign.sh --verify [<dir>]    check signed files, by default signed/, with no key: run where the kit was made
 #
-# <keys> is the directory holding the keystores under the names they were made with: encri-app-signing.p12 (alias
-# app-signing), encri-images-upload.p12 (alias encri-images-upload) and encri-transparency.p12 (alias transparency). Any one can
-# be named instead: ENCRI_APP_KEYSTORE and ENCRI_APP_KEY_ALIAS, ENCRI_UPLOAD_KEYSTORE and ENCRI_UPLOAD_KEY_ALIAS,
+# <keys> is the directory holding the keystores under the names they were made with: encri-images-app-signing.p12,
+# encri-images-upload.p12 and encri-images-transparency.p12, each under its name as its alias. Any one can be named
+# instead: ENCRI_APP_KEYSTORE and ENCRI_APP_KEY_ALIAS, ENCRI_UPLOAD_KEYSTORE and ENCRI_UPLOAD_KEY_ALIAS,
 # ENCRI_TRANSPARENCY_KEYSTORE and ENCRI_TRANSPARENCY_KEY_ALIAS.
 #
 # Needs bash, a JDK 17 or later and python3 3.6 or later; no Android SDK, no Gradle, no network. apksigner and
@@ -176,12 +176,12 @@ case $MODE in
         ;;
     sign)
         KEYS=$(cd "$1" 2> /dev/null && pwd) || refuse "no directory $1"
-        APP_KS=${ENCRI_APP_KEYSTORE:-$KEYS/encri-app-signing.p12}
-        APP_ALIAS=${ENCRI_APP_KEY_ALIAS:-app-signing}
+        APP_KS=${ENCRI_APP_KEYSTORE:-$KEYS/encri-images-app-signing.p12}
+        APP_ALIAS=${ENCRI_APP_KEY_ALIAS:-encri-images-app-signing}
         UPLOAD_KS=${ENCRI_UPLOAD_KEYSTORE:-$KEYS/encri-images-upload.p12}
         UPLOAD_ALIAS=${ENCRI_UPLOAD_KEY_ALIAS:-encri-images-upload}
-        TRANSPARENCY_KS=${ENCRI_TRANSPARENCY_KEYSTORE:-$KEYS/encri-transparency.p12}
-        TRANSPARENCY_ALIAS=${ENCRI_TRANSPARENCY_KEY_ALIAS:-transparency}
+        TRANSPARENCY_KS=${ENCRI_TRANSPARENCY_KEYSTORE:-$KEYS/encri-images-transparency.p12}
+        TRANSPARENCY_ALIAS=${ENCRI_TRANSPARENCY_KEY_ALIAS:-encri-images-transparency}
         for ks in "$APP_KS" "$UPLOAD_KS" "$TRANSPARENCY_KS"; do [ -f "$ks" ] || refuse "no keystore $ks"; done
         WANT_APP=$(expected app-signing)
         WANT_UPLOAD=$(expected upload)

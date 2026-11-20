@@ -16,10 +16,10 @@ How a release is built twice, carried to the key machine, signed and checked: `s
 shows it. Encri Files' arrangement, carried over whole. This brief is level 1; full records are in `docs/decisions/`.
 
 ## Rules that hold here
-- **The keys are Encri Files' arrangement.** The app is signed with encri's app signing key, and its bundle carries
-  code transparency signed with encri's transparency key (encri D115, D140), both of which encri-api's
-  `FINGERPRINTS.md` publishes and `config/release-certificates` names. The upload key is this app's own,
-  `encri-images-upload`, and is owed: until its certificate is named there, `kit.sh` refuses to make a kit. (I20)
+- **The keys are this app's own, all three** (I20, amended 2026-11-20): `encri-images-app-signing`,
+  `encri-images-upload` and `encri-images-transparency`, each under its name as its alias, named in
+  `config/release-certificates` and made with the suite's key tool. No release was signed with encri's, which it
+  shared until then. encri-api's `FINGERPRINTS.md` does not list this app yet. (I20)
 - **A release is built twice from one commit, and must come out the same.** `reproduce.sh` builds in two clones at
   different paths, under different umask, timezone, locale and Gradle home, each with encri-api cloned beside it at
   the pin, with the pinned Gradle and every pinned dependency. It refuses a commit without the notices, without the

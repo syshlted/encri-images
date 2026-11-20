@@ -2,13 +2,14 @@
 # encri-files F9; encri D140, D141).
 #
 # scripts/release/kit.sh copies this file into every signing kit, and the kit's sign.sh refuses to keep a
-# signature by any other key: a keystore picked up by mistake on the key machine is caught there, before
-# anything reaches Play or GitHub. These are public; the keys are offline with the maintainer.
+# signature by any other key: a keystore picked up by mistake is caught there, before anything reaches Play or
+# GitHub. These are public; the keys are the maintainer's.
 #
-# app-signing and transparency are encri's, as they are Encri Files' (encri D115, D140); encri-api's
-# FINGERPRINTS.md publishes both. upload is this app's own, and is owed: until its line is here, kit.sh
-# refuses to make a kit, so nothing can be signed for this app by a key nobody chose for it.
+# All three are this app's own, made on 2026-11-20 at the maintainer's word that every app has keys of its own
+# (I20, amended): encri-images-app-signing, encri-images-upload and encri-images-transparency. Until then the app
+# signing and transparency keys were encri's, and no release was signed with them.
 #
 # Change a line only in the commit that records why the key changed.
-app-signing=ba30d5ee379521aaa4c4c738128ada6a294fac411fa479afb07d78b5ee4ccc49
-transparency=d22c1460e5517a2c517bbd83df00a5ca4c4dc1494a9317633a6201645f277265
+app-signing=5b7a59a0c5e8ef28416ddcd40bb6b532e0af12d7b7cc9e61e9b2ec473ad0a80a
+upload=d7fc1fc1f3fe8b503fdb11cbe004de06c453a9bdb72b8d2a6848c8caf968634b
+transparency=c3df8c8cf7c0aacf1c4c4c3aaefefa309ccede77cb65e2a2713b870879dd39cb
