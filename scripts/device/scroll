@@ -17,6 +17,7 @@ set -euo pipefail
 serial=${1:?usage: scroll <serial> [flings] [settle seconds]}
 flings=${2:-20}
 settle=${3:-5}
+# shellcheck disable=SC2206 # ADB may carry arguments of its own, as ADB="adb -P 5038".
 adb=(${ADB:-$HOME/Android/Sdk/platform-tools/adb} -s "$serial")
 package=com.systemhalted.encri.images
 
