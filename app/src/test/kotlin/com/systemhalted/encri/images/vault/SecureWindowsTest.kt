@@ -63,6 +63,17 @@ class SecureWindowsTest {
     }
 
     @Test
+    fun `a dialog takes no tap through a window drawn over it, screenshots allowed or not`() {
+        val activity = Robolectric.buildActivity(Activity::class.java).create().get()
+        val refused = SecureWindows.secure(Dialog(activity)).window!!
+        allowScreenshots(true)
+        val allowed = SecureWindows.secure(Dialog(activity)).window!!
+
+        assertTrue(refused.decorView.filterTouchesWhenObscured)
+        assertTrue(allowed.decorView.filterTouchesWhenObscured)
+    }
+
+    @Test
     fun `once the user allows screenshots, neither a screen nor a dialog keeps them out`() {
         allowScreenshots(true)
         val activity = Robolectric.buildActivity(Activity::class.java).create().get()
