@@ -4,6 +4,29 @@ What happened, newest first. Why is in `docs/decisions/`, and what is next is in
 
 ## Unreleased
 
+### A security review, with open-source tools first (2026-12-02)
+
+**Completed.** encri's review of the suite (encri's roadmap, its queue of 2026-12-02) ran over this app: Android Lint,
+ktlint, detekt, semgrep, mobsfscan, gitleaks, osv-scanner, zizmor and actionlint, then a review by reading of its
+handoffs, dialogs and Glide.
+
+**Fixed:**
+- the workflows left the job's token in every checkout, and the release workflow restored a cache any branch could
+  write (`c0004e5`, zizmor);
+- lint's backup and test-only warnings (`623d0e4`);
+- the app picked to open or take a photo ran in this app's task, whose card in recent apps then showed its windows
+  after a lock (I3); and a lock between the handoff and the chooser crashed the app (`6bb9f92`). The card is not yet
+  seen on a phone;
+- a LOCAL data source keeps a load out of Glide's data cache only: every request now asks for no disk cache, so a
+  cache brought back upstream stays empty (`295fa6e`);
+- no dialog filtered a tap through another app's window, so below API 31 a decoy could pass one to Delete or Share
+  (`04ea6fa`);
+- osv-scanner found the release's Guava, 33.3.1-android through Media3, under GHSA-xxph-c9ww-hj94: a constraint takes
+  it to 33.7.2-android (`486c786`).
+
+**Known issues:** lint's warnings on the screens inherited from Glimpse, content descriptions, touch handlers without
+a click, overdraw, plurals and others, are left as Glimpse has them. Nothing is pushed.
+
 ### Pushed to GitHub, and the changes for Glimpse on a fork (2026-11-18)
 
 **Completed.** At the user's word, `master` was pushed to GitHub, `a6f8f85..3f4f396`: the S24's run, the heap fix,
