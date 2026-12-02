@@ -16,6 +16,7 @@ import com.bumptech.glide.Priority
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.data.DataFetcher
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.systemhalted.encri.client.EncriResult
 import com.systemhalted.encri.client.Failure
 import com.systemhalted.encri.images.models.Thumbnail
@@ -182,6 +183,13 @@ class VaultGlideTest {
         assertEquals(InputStream::class.java, fetcher.dataClass)
         fetcher.cancel()
         fetcher.cleanup()
+    }
+
+    @Test
+    fun `no request asks Glide to write to disk`() {
+        VaultGlide.install(context, link)
+        val request = Glide.with(context).asBitmap().load(VaultUris.document("photo"))
+        assertEquals(DiskCacheStrategy.NONE, request.diskCacheStrategy)
     }
 
     @Test(timeout = 30_000)

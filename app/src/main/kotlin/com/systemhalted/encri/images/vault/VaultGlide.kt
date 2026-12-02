@@ -17,11 +17,13 @@ import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.Option
 import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.data.DataFetcher
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.engine.cache.DiskCache
 import com.bumptech.glide.load.engine.cache.DiskCacheAdapter
 import com.bumptech.glide.load.model.ModelLoader
 import com.bumptech.glide.load.model.ModelLoaderFactory
 import com.bumptech.glide.load.model.MultiModelLoaderFactory
+import com.bumptech.glide.request.RequestOptions
 import com.bumptech.glide.signature.ObjectKey
 import com.systemhalted.encri.client.EncriResult
 import kotlinx.coroutines.Job
@@ -66,6 +68,8 @@ object VaultGlide {
             context,
             GlideBuilder()
                 .setDiskCache(DiskCache.Factory { DiskCacheAdapter() })
+                // And no request asks to write there: a cache brought back by a change upstream stays empty.
+                .setDefaultRequestOptions(RequestOptions.diskCacheStrategyOf(DiskCacheStrategy.NONE))
                 // Glide logs a failed load at WARN with its model, which here is a document's URI and so its id,
                 // and nothing that names a document may reach a log (encri D8, D85). Seen on the A20 (I8).
                 .setLogLevel(Log.ERROR),
@@ -179,6 +183,7 @@ class VaultFetcher(
 
     override fun getDataClass(): Class<InputStream> = InputStream::class.java
 
-    // Not REMOTE: Glide writes only what is remote to its data cache, and this must never be a candidate.
+    // Not REMOTE: Glide writes only what is remote to its data cache. A transformed picture is still a candidate for
+    // its resource cache, which is why VaultGlide.install turns disk caching off for every request.
     override fun getDataSource(): DataSource = DataSource.LOCAL
 }
