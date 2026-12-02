@@ -5,6 +5,7 @@
 
 package com.systemhalted.encri.images.vault
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
@@ -54,6 +55,7 @@ object VaultGlide {
      * Must run before anything else touches Glide, whose configuration is fixed on first use. [previewsShown] is the
      * user's setting (I13), asked each time a preview is wanted.
      */
+    @SuppressLint("VisibleForTests") // Glide.init is the one way to set the disk cache without Glide's code generator.
     fun install(
         context: Context,
         link: VaultLink,
