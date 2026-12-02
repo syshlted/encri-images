@@ -26,6 +26,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       # The commits to check are base..head, or everything head reaches when there is no base to stop
       # at. A new branch has none: its `before` is all zeros. Nor does a force push in practice: its

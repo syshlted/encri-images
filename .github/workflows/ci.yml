@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       # encri-api is a build of its own beside this one until it is published (I1), and a clone has no
       # sibling, so it goes there first: at the commit config/encri-api.pin names, never its moving master,
