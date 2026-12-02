@@ -103,6 +103,9 @@ class Handoffs(
      * grant through the chooser to the app the user picks. The clip's label is empty, so the document's name goes
      * only where an app asks encri's handoff provider for it.
      *
+     * **The app picked opens in a task of its own.** In this app's task its windows, which are not secure, would be
+     * this app's card in the recent apps, and come back with it after the vault locks (I3).
+     *
      * **encri is left out**: its share screen refuses a URI on its own authorities (encri-files F7), so a photo
      * offered back to it is a choice certain to fail, and the vault already holds it. Its components are asked of the
      * package manager rather than named here, so this holds whatever encri calls them.
@@ -134,7 +137,7 @@ class Handoffs(
                 else -> {
                     Intent(Intent.ACTION_VIEW).setDataAndType(uris.single(), mimeType)
                 }
-            }.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         target.clipData =
             ClipData.newRawUri("", uris.first()).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
         // The share sheet has a title of its own; a chooser for anything else does not.
@@ -151,6 +154,9 @@ class Handoffs(
             activity.startActivity(chooser)
         } catch (none: ActivityNotFoundException) {
             say(R.string.handoff_no_app)
+        } catch (revoked: SecurityException) {
+            // A lock between encri's answer and this start takes the grant back, and the start throws.
+            say(R.string.handoff_failed)
         }
     }
 

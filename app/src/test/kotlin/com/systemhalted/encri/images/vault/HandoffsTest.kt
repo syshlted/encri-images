@@ -126,6 +126,7 @@ class HandoffsTest {
         assertEquals(handed, target.clipData!!.getItemAt(0).uri)
         assertEquals("", target.clipData!!.description.label)
         assertTrue(target.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertTrue(target.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
         assertNull("the share sheet names itself", chooser.getCharSequenceExtra(Intent.EXTRA_TITLE))
     }
 
@@ -150,6 +151,7 @@ class HandoffsTest {
         assertEquals(handed, target.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java))
         assertEquals(handed, List(target.clipData!!.itemCount) { target.clipData!!.getItemAt(it).uri })
         assertTrue(target.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertTrue(target.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
     }
 
     @Test
@@ -189,6 +191,7 @@ class HandoffsTest {
         assertEquals(Uri.parse("content://handoff.test/p1"), target.data)
         assertEquals("image/jpeg", target.type)
         assertTrue(target.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertTrue(target.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
         assertEquals(
             activity.getString(R.string.file_action_open_with),
             chooser.getCharSequenceExtra(Intent.EXTRA_TITLE),
@@ -245,6 +248,27 @@ class HandoffsTest {
 
         assertNull(started())
         assertEquals(LinkState.Open(session, locked = true), link.state.value)
+    }
+
+    @Test
+    fun `a handoff a lock took back before the start says so, and the app lives`() {
+        val refusing =
+            Robolectric
+                .buildActivity(Refusing::class.java)
+                .apply { get().setTheme(R.style.Theme_Images_MediaViewer) }
+                .setup()
+                .get()
+
+        Handoffs(refusing, link, scope).offer(photo, Handoff.SHARE)
+        shadowOf(Looper.getMainLooper()).idle()
+        press(AlertDialog.BUTTON_POSITIVE)
+
+        assertEquals(activity.getString(R.string.handoff_failed), ShadowToast.getTextOfLatestToast())
+    }
+
+    /** An activity whose start is refused as a revoked grant refuses it. */
+    class Refusing : AppCompatActivity() {
+        override fun startActivity(intent: Intent?) = throw SecurityException("no permission to the handoff")
     }
 
     @Test
