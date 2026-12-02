@@ -118,6 +118,10 @@ dependencies {
     implementation(libs.glide)
     implementation(libs.material)
     implementation(libs.zoomimage.view.glide)
+    constraints {
+        // Media3's Guava is older than GHSA-xxph-c9ww-hj94's fix: see the version catalog.
+        implementation(libs.guava)
+    }
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

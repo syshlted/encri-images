@@ -418,8 +418,8 @@ Copyright 2014-2021 The Error Prone Authors.
 Licensed under the Apache License, Version 2.0, given at the end.
 
 # Guava
-com.google.guava:failureaccess:1.0.2
-com.google.guava:guava:33.3.1-android
+com.google.guava:failureaccess:1.0.3
+com.google.guava:guava:33.7.2-android
 com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
 
 Copyright 2005-2024 The Guava Authors
@@ -537,7 +537,7 @@ kotlinx.serialization library.
 Copyright 2017-2019 JetBrains s.r.o and respective authors and developers
 
 # JSpecify
-org.jspecify:jspecify:1.0.0
+org.jspecify:jspecify:1.0.1
 
 Copyright 2018-2022 The JSpecify Authors.
 
