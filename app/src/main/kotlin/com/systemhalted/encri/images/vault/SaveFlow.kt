@@ -35,8 +35,11 @@ class SaveFlow(
     private val copies: Copies,
     store: EditStore,
     private val scope: CoroutineScope,
-    /** Starts encri's consent screen for a result, the only way encri can tell which app asked (encri D120). */
-    private val askEncri: (Intent) -> Unit,
+    /**
+     * Starts encri's consent screen for a result, the only way encri can tell which app asked (encri D120). Null is
+     * an encri this app does not trust, or none (encri-api L33).
+     */
+    private val askEncri: (Intent?) -> Unit,
     /** Makes the copy, telling how far along it is in percent where it knows. */
     make: suspend (onProgress: (Int) -> Unit) -> Made,
     /** Told of the copy once it is kept. */
@@ -84,7 +87,7 @@ class SaveFlow(
                     .setMessage(R.string.edit_allow_explain)
                     .setPositiveButton(R.string.vault_gate_allow) { _, _ ->
                         asking = true
-                        askEncri(Encri.authorizationIntent(Rights.toAsk(held, Copies.NEEDED)))
+                        askEncri(Encri.authorizationIntent(activity, Rights.toAsk(held, Copies.NEEDED)))
                     }.setNegativeButton(android.R.string.cancel, null)
                     .create(),
             ).show()

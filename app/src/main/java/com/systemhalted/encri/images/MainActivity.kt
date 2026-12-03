@@ -96,13 +96,15 @@ class MainActivity : AppCompatActivity(R.layout.activity_main) {
     private fun act(action: GateAction) {
         when (action) {
             // Reading alone: this version shows the vault and changes nothing (I3).
-            GateAction.ALLOW -> ask(Encri.authorizationIntent(setOf(Right.READ)))
-            GateAction.UNLOCK -> ask(Encri.unlockIntent())
+            GateAction.ALLOW -> ask(Encri.authorizationIntent(this, setOf(Right.READ)))
+            GateAction.UNLOCK -> ask(Encri.unlockIntent(this))
             GateAction.RETRY -> images.link.open()
         }
     }
 
-    private fun ask(intent: Intent) {
+    /** [intent] is null when encri is gone or not the one this app trusts (encri-api L33); asking again says so. */
+    private fun ask(intent: Intent?) {
+        if (intent == null) return images.link.open()
         try {
             askEncri.launch(intent)
         } catch (_: ActivityNotFoundException) {

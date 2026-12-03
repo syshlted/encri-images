@@ -314,7 +314,9 @@ class AlbumFragment : Fragment(R.layout.fragment_album) {
         }
     }
 
-    private fun askEncri(intent: Intent) {
+    private fun askEncri(intent: Intent?) {
+        // Null is an encri gone or not the one this app trusts (encri-api L33), which the link says as below.
+        if (intent == null) return images.link.open()
         try {
             askEncriForResult.launch(intent)
         } catch (_: ActivityNotFoundException) {

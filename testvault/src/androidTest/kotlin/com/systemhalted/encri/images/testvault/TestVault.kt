@@ -110,14 +110,14 @@ internal object TestVault {
 
     private fun unlock() {
         val typed = needPassphrase()
-        ResultHost.start(context, Encri.unlockIntent())
+        ResultHost.start(context, requireNotNull(Encri.unlockIntent(context)))
         screens.unlockWith(typed)
         val answer = requireNotNull(ResultHost.awaitAnswer(ANSWER_SECONDS)) { "encri's unlock screen never answered" }
         check(answer.resultCode == Activity.RESULT_OK) { "the vault did not unlock" }
     }
 
     private fun authorize() {
-        ResultHost.start(context, Encri.authorizationIntent(RIGHTS))
+        ResultHost.start(context, requireNotNull(Encri.authorizationIntent(context, RIGHTS)))
         while (true) {
             when (
                 screens.whichOf(

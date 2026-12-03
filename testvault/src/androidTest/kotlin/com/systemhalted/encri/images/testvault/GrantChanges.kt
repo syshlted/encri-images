@@ -85,7 +85,8 @@ class GrantChanges {
         listening.launch(start = CoroutineStart.UNDISPATCHED) { before.events.collect { heard += it } }
         val reading = Reading.start(before, root)
 
-        ResultHost.start(TestVault.context, Encri.authorizationIntent(step.asked))
+        val context = TestVault.context
+        ResultHost.start(context, requireNotNull(Encri.authorizationIntent(context, step.asked)))
         val shown = runCatching { TestVault.screens.whichOf(ALLOW_THE_WHOLE_VAULT) }.isSuccess
         when {
             !shown -> Unit

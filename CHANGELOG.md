@@ -4,6 +4,13 @@ What happened, newest first. Why is in `docs/decisions/`, and what is next is in
 
 ## Unreleased
 
+### encri-api's pin moves to `4296470` (2026-12-03)
+
+The app builds against encri-api's security fixes of 2026-12-02 and L33, from `c27f139`: a write is saved when the
+writer returns, a cancelled call or connect lets go of what it held, and encri's unlock and consent screens are asked
+for only when the encri installed is one this app trusts. A refusal of that kind asks for a session again, which says
+why.
+
 ### A security review, with open-source tools first (2026-12-02)
 
 **Completed.** encri's review of the suite (encri's roadmap, its queue of 2026-12-02) ran over this app: Android Lint,

@@ -10,4 +10,4 @@
 # is anywhere else, because the unit tests it runs would then have tested a different encri-api from the one
 # CI builds. Push encri-api first: CI fetches the commit from the repository below.
 repository=https://github.com/syshlted/encri-api.git
-commit=c27f139dfbc2efab5910a91d053b904019f28321
+commit=4296470041c94a7ceadfe23e01963fb0c2fafd8e

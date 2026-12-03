@@ -81,8 +81,11 @@ class DeleteFlow(
     private val activity: Activity,
     private val deletes: Deletes,
     private val scope: CoroutineScope,
-    /** Starts encri's consent screen for a result, the only way encri can tell which app asked (encri D120). */
-    private val askEncri: (Intent) -> Unit,
+    /**
+     * Starts encri's consent screen for a result, the only way encri can tell which app asked (encri D120). Null is
+     * an encri this app does not trust, or none (encri-api L33).
+     */
+    private val askEncri: (Intent?) -> Unit,
     /** Told of a photo or video once it is gone. */
     private val onDeleted: (Media) -> Unit,
 ) {
@@ -163,7 +166,7 @@ class DeleteFlow(
             .setMessage(R.string.delete_allow_explain)
             .setPositiveButton(R.string.vault_gate_allow) { _, _ ->
                 waiting = medias
-                askEncri(Encri.authorizationIntent(Rights.toAsk(held, setOf(Right.DELETE))))
+                askEncri(Encri.authorizationIntent(activity, Rights.toAsk(held, setOf(Right.DELETE))))
             },
     )
 

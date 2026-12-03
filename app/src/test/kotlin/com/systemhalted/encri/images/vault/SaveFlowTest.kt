@@ -55,7 +55,7 @@ class SaveFlowTest {
             .apply { get().setTheme(R.style.Theme_Images_MediaViewer) }
             .setup()
             .get()
-    private val asked = mutableListOf<Intent>()
+    private val asked = mutableListOf<Intent>().also { installTrustedEncri() }
     private val kept = mutableListOf<Uri>()
     private val progress = mutableListOf<Int>()
     private var made = 0
@@ -83,11 +83,16 @@ class SaveFlowTest {
 
     private val copies = Copies(link, library)
     private val flow =
-        SaveFlow(activity, beach, copies, VaultEditStore(link, copies), scope, asked::add, { report ->
+        SaveFlow(activity, beach, copies, VaultEditStore(link, copies), scope, ::ask, { report ->
             report(50)
             progress += 50
             making()
         }, kept::add)
+
+    /** encri's screen, asked of an encri the client trusts, so never null. */
+    private fun ask(intent: Intent?) {
+        asked += requireNotNull(intent)
+    }
 
     private fun grantOf(vararg rights: Right) =
         EncriResult.Ok(EncriGrant(rights.toSet(), folder("root", parentId = null)))
@@ -150,7 +155,7 @@ class SaveFlowTest {
         press(AlertDialog.BUTTON_POSITIVE)
 
         session.grant = grantOf(Right.READ, Right.CREATE, Right.WRITE)
-        flow.answered(Activity.RESULT_OK, Encri.authorizationIntent(setOf(Right.CREATE, Right.WRITE)))
+        flow.answered(Activity.RESULT_OK, Encri.authorizationIntent(activity, setOf(Right.CREATE, Right.WRITE))!!)
         idle()
 
         assertEquals(listOf(VaultUris.document("made-1")), kept)
@@ -158,7 +163,7 @@ class SaveFlowTest {
 
     @Test
     fun `a consent given up on, allowing less, or with nothing waiting, goes no further`() {
-        flow.answered(Activity.RESULT_OK, Encri.authorizationIntent(setOf(Right.CREATE, Right.WRITE)))
+        flow.answered(Activity.RESULT_OK, Encri.authorizationIntent(activity, setOf(Right.CREATE, Right.WRITE))!!)
         flow.offer()
         idle()
         press(AlertDialog.BUTTON_POSITIVE)
@@ -166,7 +171,7 @@ class SaveFlowTest {
         flow.offer()
         idle()
         press(AlertDialog.BUTTON_POSITIVE)
-        flow.answered(Activity.RESULT_OK, Encri.authorizationIntent(setOf(Right.CREATE)))
+        flow.answered(Activity.RESULT_OK, Encri.authorizationIntent(activity, setOf(Right.CREATE))!!)
         idle()
 
         assertEquals(0, made)

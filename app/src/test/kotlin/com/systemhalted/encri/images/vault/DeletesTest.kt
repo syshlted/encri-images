@@ -205,11 +205,13 @@ class DeletesTest {
             .apply { get().setTheme(R.style.Theme_Images_MediaViewer) }
             .setup()
             .get()
-    private val asked = mutableListOf<Intent>()
+    private val asked = mutableListOf<Intent>().also { installTrustedEncri() }
     private val gone = mutableListOf<Media>()
 
     private fun flowOf(rig: Rig) =
-        DeleteFlow(activity, rig.deletes, CoroutineScope(Dispatchers.Unconfined), asked::add, gone::add)
+        DeleteFlow(activity, rig.deletes, CoroutineScope(Dispatchers.Unconfined), { asked += requireNotNull(it) }) {
+            gone += it
+        }
 
     private fun uiRig() = rig(CoroutineScope(Dispatchers.Unconfined))
 
@@ -262,7 +264,7 @@ class DeletesTest {
         assertEquals(activity.getString(R.string.delete_allow_title), title())
         press(AlertDialog.BUTTON_POSITIVE)
 
-        val wanted = Encri.authorizationIntent(setOf(Right.READ, Right.DELETE))
+        val wanted = Encri.authorizationIntent(activity, setOf(Right.READ, Right.DELETE))!!
         assertEquals(1, asked.size)
         assertTrue(wanted.filterEquals(asked.single()))
         assertEquals(wanted.extras!!.keySet(), asked.single().extras!!.keySet())
@@ -435,5 +437,5 @@ class DeletesTest {
 
     /** encri's answer: the rights allowed, in the extra and the bits they were asked in. */
     private fun consent(vararg rights: Right): Intent =
-        Intent().putExtras(Encri.authorizationIntent(rights.toSet()).extras!!)
+        Intent().putExtras(Encri.authorizationIntent(activity, rights.toSet())!!.extras!!)
 }

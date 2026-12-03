@@ -408,7 +408,9 @@ class ViewActivity : AppCompatActivity(R.layout.activity_view) {
         viewPager.setCurrentItem(position, false)
     }
 
-    private fun askEncri(intent: Intent) {
+    private fun askEncri(intent: Intent?) {
+        // Null is an encri gone or not the one this app trusts (encri-api L33), which the link says as below.
+        if (intent == null) return (application as ImagesApplication).link.open()
         try {
             askEncriForResult.launch(intent)
         } catch (_: ActivityNotFoundException) {
