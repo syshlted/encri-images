@@ -52,6 +52,11 @@ to do, each with a design of its own rather than Glimpse's.
    neither a playback nor an edit is reported. Then whether a copy should keep the original's dates, which waits on *A
    date a photo was taken* (3, above): not as EXIF, which `ExifInterface` writes only through a temporary copy of the
    picture (I23).
+7. **A lease per app** (encri D150, encri-api L29), added 2026-12-01, first in the suite's queue. Each app unlocks
+   the vault for itself, and its use keeps its lease. This app should connect unchanged, since it already meets
+   `STATUS_LOCKED` by asking encri to unlock; that is to be run on a phone, not assumed, once encri has built
+   it, with a lease that lapses while the reel sits unused, and the screen in front of the vault while the vault is
+   open for another app alone. The pin moves to an encri-api commit with version 4.
 
 ## Before the first release
 
