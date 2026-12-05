@@ -79,6 +79,10 @@ This brief is level 1; full records are in `docs/decisions/`.
   included; a refusal or a back-out changes nothing. On the G6, the A20 and the S24. (I12)
 - A grant whose folder another app deletes: over sixty seconds the session heard nothing and still counted itself
   open; its root then answered `NOT_FOUND`, `refreshGrant` `NOT_AUTHORIZED`, and a new session was not let in. (I12)
+- **Under leases** (encri D150, encri-api L29), on the G6 against encri at encri-core `b011b1e`, 2026-12-05: the
+  gate's *Unlock* brought encri's unlock screen naming this app, and its consent screen then asked for no second
+  unlock (encri B164, found here). Unused in front, the gallery gave way to *The vault is locked.* by itself at 15
+  minutes, while Encri Files alone held the vault open; Encri Files' own lock left the gallery open. (I7)
 - I7's handling is checked by unit tests alone, ten then and 71 in all; not on a phone, where a real lock would need
   the vault's passphrase to undo. (I7)
 

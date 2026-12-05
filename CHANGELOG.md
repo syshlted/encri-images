@@ -4,6 +4,18 @@ What happened, newest first. Why is in `docs/decisions/`, and what is next is in
 
 ## Unreleased
 
+### A lease per app (2026-12-05)
+
+encri-api's pin moves to `42d772f`, contract version 4 (encri-api L29): each app unlocks the vault for itself and
+holds a lease its use renews, under encri D150. The client's change is additive, and the app needed none.
+
+**Measured** on the G6 (API 28), against encri at encri-core `b011b1e`: `GateOnPhoneTest` passed over a locked vault,
+showing *The vault is locked.*; *Unlock* brought encri's unlock screen naming this app, and the consent screen then
+let it in with no second unlock. That needed a fix in encri, encri B164, found here: its consent screen had asked
+for the passphrase again. With the gallery in front and unused, it gave way to *The vault is locked.* by itself 15
+minutes after its last use, to the second, while encri's notification named Encri Files alone as holding the vault
+open. Encri Files' lock for itself left this app's gallery open.
+
 ### encri-api's pin moves to `4296470` (2026-12-03)
 
 The app builds against encri-api's security fixes of 2026-12-02 and L33, from `c27f139`: a write is saved when the
